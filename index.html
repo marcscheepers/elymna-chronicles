@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Chronicles of Elymna</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-dim: #7a6030;
+    --crimson: #8b1a1a;
+    --crimson-light: #c0392b;
+    --ink: #06101e;
+    --sea-deep: #0a1628;
+    --sea-mid: #0d1f3c;
+    --parchment: #f0e6cc;
+    --parchment-dim: #d4c9a8;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: var(--ink);
+    color: var(--parchment);
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 18px;
+    line-height: 1.85;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: -2;
+    background:
+      radial-gradient(ellipse 120% 60% at 50% 0%, rgba(13,31,60,0.9) 0%, transparent 70%),
+      radial-gradient(ellipse 80% 40% at 20% 80%, rgba(139,26,26,0.12) 0%, transparent 60%),
+      linear-gradient(180deg, #06101e 0%, #0a1628 40%, #0d1f3c 70%, #081520 100%);
+  }
+
+  body::after {
+    content: '';
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.4;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    text-align: center;
+    padding: 80px 24px 56px;
+    position: relative;
+  }
+
+  .site-header::before {
+    content: '';
+    position: absolute; top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 1px; height: 60px;
+    background: linear-gradient(to bottom, transparent, var(--gold));
+  }
+
+  .world-label {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(10px, 1.8vw, 13px);
+    letter-spacing: 0.4em;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.3s forwards;
+  }
+
+  .main-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(30px, 6.5vw, 68px);
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1.1;
+    text-shadow: 0 0 60px rgba(201,168,76,0.4), 0 0 120px rgba(201,168,76,0.15), 0 2px 4px rgba(0,0,0,0.8);
+    opacity: 0;
+    animation: fadeUp 1s ease 0.6s forwards;
+  }
+
+  .title-rule {
+    display: flex; align-items: center; justify-content: center; gap: 18px;
+    margin: 24px 0;
+    opacity: 0; animation: fadeUp 1s ease 0.9s forwards;
+  }
+
+  .rule-line {
+    height: 1px; width: clamp(50px, 10vw, 130px);
+    background: linear-gradient(to right, transparent, var(--gold-dim), var(--gold), var(--gold-dim), transparent);
+  }
+
+  .rule-diamond {
+    width: 7px; height: 7px;
+    background: var(--gold); transform: rotate(45deg);
+    box-shadow: 0 0 10px rgba(201,168,76,0.6);
+    flex-shrink: 0;
+  }
+
+  .header-sub {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(13px, 2vw, 16px);
+    color: var(--parchment-dim);
+    letter-spacing: 0.18em;
+    opacity: 0; animation: fadeUp 1s ease 1.1s forwards;
+  }
+
+  /* ── CHRONICLE WRAPPER ── */
+  .chronicle {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 12px 24px 120px;
+  }
+
+  /* ══════════════════════════════
+     LEVEL 1 — SESSION / CHAPTER
+  ══════════════════════════════ */
+  .session-block {
+    margin-bottom: 20px;
+    opacity: 0; transform: translateY(20px);
+  }
+
+  .session-block.visible {
+    animation: cardReveal 0.65s ease forwards;
+  }
+
+  /* Latest session badge */
+  .latest-badge {
+    display: inline-block;
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: var(--gold);
+    padding: 2px 10px 3px;
+    margin-bottom: 6px;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+
+  /* The big session toggle */
+  .session-header {
+    display: flex; align-items: stretch;
+    cursor: pointer; user-select: none;
+    border: 1px solid rgba(201,168,76,0.22);
+    background: linear-gradient(135deg, rgba(13,31,60,0.75) 0%, rgba(6,16,30,0.9) 100%);
+    box-shadow: 0 4px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(201,168,76,0.08);
+    transition: border-color 0.3s, box-shadow 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .session-header::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+    background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+
+  .session-block.s-open .session-header::before,
+  .session-header:hover::before { opacity: 1; }
+
+  .session-header:hover,
+  .session-block.s-open .session-header {
+    border-color: rgba(201,168,76,0.4);
+    box-shadow: 0 6px 40px rgba(0,0,0,0.6), 0 0 0 1px rgba(201,168,76,0.06);
+  }
+
+  /* Roman numeral column */
+  .session-numeral {
+    display: flex; align-items: center; justify-content: center;
+    width: 72px; flex-shrink: 0;
+    border-right: 1px solid rgba(201,168,76,0.12);
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(18px, 3.5vw, 28px);
+    color: var(--gold);
+    opacity: 0.22;
+    transition: opacity 0.3s;
+    padding: 28px 0;
+  }
+
+  .session-block.s-open .session-numeral,
+  .session-header:hover .session-numeral { opacity: 0.65; }
+
+  .session-text {
+    flex: 1; padding: 24px 24px 24px 28px;
+    display: flex; flex-direction: column; justify-content: center;
+    min-width: 0;
+  }
+
+  .session-eyebrow {
+    font-family: 'Cinzel', serif;
+    font-size: 10px; letter-spacing: 0.3em;
+    color: var(--gold-dim); text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+
+  .session-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(17px, 3vw, 24px);
+    font-weight: 700; color: var(--gold-light);
+    line-height: 1.2;
+    text-shadow: 0 0 30px rgba(201,168,76,0.2);
+  }
+
+  .session-subtitle {
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    font-size: clamp(14px, 1.8vw, 16px);
+    color: var(--parchment-dim);
+    margin-top: 4px;
+    opacity: 0.7;
+  }
+
+  .session-toggle-icon {
+    display: flex; align-items: center; justify-content: center;
+    width: 56px; flex-shrink: 0;
+    color: var(--gold-dim); font-size: 20px;
+    transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  .session-block.s-open .session-toggle-icon {
+    transform: rotate(180deg); color: var(--gold);
+  }
+
+  /* Session body (holds parts) */
+  .session-body {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid rgba(201,168,76,0.22);
+    border-top: none;
+    background: rgba(6,16,30,0.5);
+  }
+
+  .session-block.s-open .session-body { max-height: 99999px; }
+
+  .session-body-inner {
+    padding: 20px 20px 28px;
+  }
+
+  /* ══════════════════════════════
+     LEVEL 2 — PART / SCENE
+  ══════════════════════════════ */
+  .part-block {
+    margin-bottom: 10px;
+    border: 1px solid rgba(201,168,76,0.1);
+    background: linear-gradient(135deg, rgba(13,31,60,0.4) 0%, rgba(6,16,30,0.6) 100%);
+    transition: border-color 0.2s;
+  }
+
+  .part-block:last-child { margin-bottom: 0; }
+
+  .part-block:hover { border-color: rgba(201,168,76,0.22); }
+
+  .part-header {
+    display: flex; align-items: center; gap: 16px;
+    padding: 16px 22px;
+    cursor: pointer; user-select: none;
+    position: relative;
+  }
+
+  .part-header::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+    background: linear-gradient(to bottom, transparent, var(--gold-dim), transparent);
+    opacity: 0; transition: opacity 0.2s;
+  }
+
+  .part-block.p-open .part-header::before,
+  .part-header:hover::before { opacity: 1; }
+
+  .part-number {
+    font-family: 'Cinzel', serif;
+    font-size: 11px; letter-spacing: 0.2em;
+    color: var(--gold-dim); opacity: 0.6;
+    flex-shrink: 0; min-width: 28px;
+  }
+
+  .part-title {
+    flex: 1; min-width: 0;
+    font-family: 'Cinzel', serif;
+    font-size: clamp(13px, 2vw, 16px);
+    font-weight: 600; color: var(--parchment-dim);
+    transition: color 0.2s;
+  }
+
+  .part-block.p-open .part-title,
+  .part-header:hover .part-title { color: var(--gold-light); }
+
+  .part-icon {
+    font-size: 14px; color: var(--gold-dim);
+    flex-shrink: 0; opacity: 0.5;
+    transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  .part-block.p-open .part-icon {
+    transform: rotate(180deg); opacity: 1; color: var(--gold);
+  }
+
+  .part-body {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .part-block.p-open .part-body { max-height: 99999px; }
+
+  .part-inner {
+    padding: 4px 28px 32px 52px;
+    border-top: 1px solid rgba(201,168,76,0.08);
+  }
+
+  /* ── PROSE ── */
+  .prose p {
+    margin-bottom: 1.35em;
+    color: var(--parchment);
+    font-size: clamp(16px, 1.9vw, 18px);
+  }
+  .prose p:last-child { margin-bottom: 0; }
+  .prose em { color: var(--parchment-dim); font-style: italic; }
+  .prose strong { color: var(--gold-light); font-weight: 600; }
+
+  .drop-cap::first-letter {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 4em; font-weight: 900; color: var(--gold);
+    float: left; line-height: 0.78;
+    margin-right: 10px; margin-top: 10px;
+    text-shadow: 0 0 28px rgba(201,168,76,0.4);
+  }
+
+  blockquote {
+    margin: 28px 0; padding: 18px 24px;
+    border-left: 2px solid var(--gold-dim);
+    background: rgba(201,168,76,0.04);
+    position: relative;
+  }
+
+  blockquote::before {
+    content: '\201C';
+    position: absolute; top: -8px; left: 14px;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 44px; color: var(--gold-dim);
+    line-height: 1; opacity: 0.35;
+  }
+
+  blockquote p {
+    font-style: italic;
+    color: var(--parchment-dim) !important;
+    font-size: clamp(14px, 1.8vw, 16px) !important;
+    margin-bottom: 4px !important;
+  }
+
+  blockquote cite {
+    font-family: 'Cinzel', serif;
+    font-size: 11px; letter-spacing: 0.15em;
+    color: var(--gold-dim); display: block;
+    margin-top: 8px;
+  }
+
+  .scene-break {
+    display: flex; align-items: center; justify-content: center;
+    gap: 12px; margin: 30px 0;
+  }
+
+  .scene-break-line {
+    height: 1px; width: 70px;
+    background: linear-gradient(to right, transparent, rgba(201,168,76,0.22));
+  }
+
+  .scene-break-line.rev {
+    background: linear-gradient(to left, transparent, rgba(201,168,76,0.22));
+  }
+
+  .scene-break span {
+    font-family: 'Cinzel Decorative', serif;
+    color: var(--gold-dim); font-size: 12px; opacity: 0.45;
+  }
+
+  .inner-divider {
+    display: flex; align-items: center; gap: 10px;
+    margin: 24px 0 20px;
+  }
+
+  .inner-divider-line {
+    flex: 1; height: 1px;
+    background: linear-gradient(to right, transparent, rgba(201,168,76,0.18), transparent);
+  }
+
+  .inner-divider-mark {
+    width: 4px; height: 4px;
+    background: var(--gold-dim); transform: rotate(45deg);
+    opacity: 0.45; flex-shrink: 0;
+  }
+
+  /* ── PROLOGUE (special colour) ── */
+  .prologue-block .session-header {
+    background: linear-gradient(135deg, rgba(139,26,26,0.1) 0%, rgba(6,16,30,0.9) 50%);
+    border-color: rgba(139,26,26,0.28);
+  }
+
+  .prologue-block .session-header::before {
+    background: linear-gradient(to bottom, transparent, var(--crimson-light), transparent);
+  }
+
+  .prologue-block .session-numeral { color: var(--crimson-light); }
+
+  .prologue-block .session-body {
+    border-color: rgba(139,26,26,0.2);
+  }
+
+  /* ── FOOTER ── */
+  .site-footer {
+    text-align: center; padding: 56px 24px;
+    border-top: 1px solid rgba(201,168,76,0.1);
+  }
+
+  .footer-rule {
+    display: flex; align-items: center; justify-content: center;
+    gap: 14px; margin-bottom: 20px;
+  }
+
+  .footer-text {
+    font-family: 'Cinzel', serif;
+    font-size: 11px; letter-spacing: 0.25em;
+    color: var(--gold-dim); text-transform: uppercase; opacity: 0.55;
+  }
+
+  .footer-quote {
+    font-family: 'EB Garamond', serif;
+    font-style: italic; font-size: 15px;
+    color: var(--gold-dim); opacity: 0.45;
+    margin-top: 6px;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes cardReveal {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 560px) {
+    .session-numeral { width: 48px; font-size: 16px; }
+    .session-text { padding: 18px 14px 18px 18px; }
+    .part-inner { padding: 4px 16px 24px 16px; }
+    .part-header { padding: 14px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <p class="world-label">The Chronicles of Elymna</p>
+  <h1 class="main-title">The Drowned World</h1>
+  <div class="title-rule">
+    <div class="rule-line"></div>
+    <div class="rule-diamond"></div>
+    <div class="rule-diamond" style="width:4px;height:4px;opacity:0.45;"></div>
+    <div class="rule-diamond"></div>
+    <div class="rule-line"></div>
+  </div>
+  <p class="header-sub">A living chronicle &nbsp;&middot;&nbsp; Newest sessions first</p>
+</header>
+
+<main class="chronicle">
+
+  <!-- ══════════════════════
+       SESSION I — Chapter I
+  ══════════════════════════ -->
+  <div class="session-block prologue-block" id="session-1">
+
+    <div class="latest-badge">&#9670; Latest Session</div>
+
+    <div class="session-header" onclick="toggleSession('session-1')">
+      <div class="session-numeral">I</div>
+      <div class="session-text">
+        <p class="session-eyebrow">Session One &nbsp;&middot;&nbsp; The First Tide</p>
+        <h2 class="session-title">Ashes on the Tide</h2>
+        <p class="session-subtitle">A sunken ship, a quiet island, and something ancient beneath the cliffs.</p>
+      </div>
+      <div class="session-toggle-icon">&#8964;</div>
+    </div>
+
+    <div class="session-body">
+      <div class="session-body-inner">
+
+        <!-- PART: Prologue -->
+        <div class="part-block" id="part-1-0">
+          <div class="part-header" onclick="togglePart('part-1-0')">
+            <span class="part-number">&#x2767;</span>
+            <span class="part-title">Prologue — The Drowning of Elymna</span>
+            <span class="part-icon">&#8964;</span>
+          </div>
+          <div class="part-body">
+            <div class="part-inner">
+              <div class="prose">
+                <p class="drop-cap">Before the sea claimed it, Elymna was land — vast, fertile, and proud. Kingdoms flourished across her soil, raising temples to gods they no longer feared, hoarding wealth as though gold might shield them from divine wrath.</p>
+                <p>It did not.</p>
+                <p>The gods watched as mortals gorged themselves on power, deaf to prayer, blind to balance. And so, they answered with water. The sky split. The tides rose. Mountains vanished beneath the swell. Cities drowned screaming. In a single age-ending judgment, the world was purged — and Elymna sank beneath the sea.</p>
+                <p>What remained was silence.</p>
+                <div class="scene-break">
+                  <div class="scene-break-line rev"></div><span>&#10022;</span><div class="scene-break-line"></div>
+                </div>
+                <p>And then — a new world. Where empires once marched, only deep azure waves remain, stretching endlessly beneath twin moons: one pale gold, one cloaked in purple twilight. The gods, having shattered the old order, left a warden in their place — <strong>Umberlee</strong>, goddess of the sea, cruel and wild as the storms she commands. She filled the waters with monsters. She shattered the boundaries between sea and sky. Yet from the abyss, life emerged anew: <strong>Tritons</strong>, <strong>sea elves</strong>, and things never meant to walk dry land.</p>
+                <p>Now, Elymna is scattered. A handful of landmasses endure — rocky islands, forgotten coastlines, and sunken ruins half-swallowed by the tide. In the <strong>south</strong>, the <strong>Shallows</strong> gleam with sunlight and turquoise water. In the <strong>north</strong>, <strong>Skaldrheim</strong> broods — a harsh, frozen realm of raiders and survival. And at the heart of it all lies <strong>Thalmyra</strong>, the last true kingdom, crowned by the sprawling port-city of <strong>Tidecrest</strong>.</p>
+                <p>From here, the <strong>Salted Throne</strong> rules what little remains, its will enforced by the crimson sails of the <strong>Vermillion Navy</strong> — ruthless, proud, and ever watchful.</p>
+                <div class="inner-divider"><div class="inner-divider-line"></div><div class="inner-divider-mark"></div><div class="inner-divider-line"></div></div>
+                <p>But even they cannot tame the deep. Because the sea remembers. It remembers every drowned oath, every sunken crown, every secret buried in the dark.</p>
+                <p><em>And it is not finished yet.</em></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PART I -->
+        <div class="part-block" id="part-1-1">
+          <div class="part-header" onclick="togglePart('part-1-1')">
+            <span class="part-number">I</span>
+            <span class="part-title">The Iron Belly — Aboard The Drowned Widow</span>
+            <span class="part-icon">&#8964;</span>
+          </div>
+          <div class="part-body">
+            <div class="part-inner">
+              <div class="prose">
+                <p class="drop-cap">Salt hung in the air like memory. Damp wood groaned around them. They found themselves in the iron belly of a ship named <em>The Drowned Widow</em> — shackled behind rusted bars, throats dry, minds heavy with questions that found no answers. Across from them, a stranger watched: an elven man named <strong>Ginsel</strong>, lean and unreadable as a page written in a language not yet learned. He was already awake. He was already waiting.</p>
+                <p>Above, footsteps crossed the upper deck. Shadows passed across beams of dusty light. Then came a different sound — the sharp crackle of fire. Smoke filtered through the slats in the ceiling. <strong>Tavian Holt</strong> peered through the gap.</p>
+                <p>A man was burning alive.</p>
+                <p>Standing over him, cloaked in the dark navy of authority, the captain wore no expression on his face. His voice rose through the boards.</p>
+                <blockquote>
+                  <p>All who benefit from rot are guilty. Fire does not discriminate — it cleanses.</p>
+                  <cite>— The Captain of The Drowned Widow</cite>
+                </blockquote>
+                <p>His uniform bore a black flag, stitched with a red flame and a white skull. A symbol that stirred something old in Tavian Holt. He said nothing. The others could only listen as ash replaced air.</p>
+                <div class="scene-break">
+                  <div class="scene-break-line rev"></div><span>&#10022;</span><div class="scene-break-line"></div>
+                </div>
+                <p>Later, hushed voices reached the brig. Two sailors, unaware they were overheard, spoke of something ancient. The <strong><em>Tear of the Sea</em></strong>, they called it — a relic powerful enough to part sky and ocean, to summon fire beyond all imagining. Their captain, they whispered, had grown obsessed. His pursuit, once clear, now twisted by something deeper. They doubted. But still, they followed.</p>
+                <p>Then the world ruptured. Explosions tore through the hull. Cannons thundered. Wood splintered. Smoke poured into the brig, thick and choking. Chains rattled. Someone screamed. The sea surged up to meet them.</p>
+                <p><em>And then, only silence.</em></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PART II -->
+        <div class="part-block" id="part-1-2">
+          <div class="part-header" onclick="togglePart('part-1-2')">
+            <span class="part-number">II</span>
+            <span class="part-title">Angler's Rest — The Bronze Crab</span>
+            <span class="part-icon">&#8964;</span>
+          </div>
+          <div class="part-body">
+            <div class="part-inner">
+              <div class="prose">
+                <p class="drop-cap">Sunlight broke through mist. Sand clung to their skin as they stirred awake on a foreign beach, the crash of waves their only greeting. Around them, the scattered remains of wreckage painted a grim picture. No ship. No answers.</p>
+                <p>They were being watched.</p>
+                <p>A boy stood nearby — barefoot, wide-eyed, with ginger hair the colour of a dying flame. He introduced himself as <strong>Finnegan Trost</strong>, and he welcomed them to the island of <strong>Angler's Rest</strong>, a quiet fishing town perched on the edge of nowhere.</p>
+                <p>Finnegan led them through narrow streets and toward the town's inn, a building of salt-stained timber called the <strong>Bronze Crab</strong>. Inside, ale and food waited, offered by a dwarven woman named <strong>Helma</strong>, who ran the place with the authority of a captain and the weariness of one who had seen many storms pass.</p>
+                <div class="scene-break">
+                  <div class="scene-break-line rev"></div><span>&#10022;</span><div class="scene-break-line"></div>
+                </div>
+                <p>The moment of calm did not last. The door slammed open and red-coated men from the <strong>Vermillion Navy</strong> walked in, demanding their due. When Helma refused, they threatened force. It was Tavian who stepped forward — his presence alone enough to still the air. The navy men faltered. Recognition flickered in their eyes. And then they turned, promising they would return.</p>
+                <p><em>Not alone.</em></p>
+                <div class="inner-divider"><div class="inner-divider-line"></div><div class="inner-divider-mark"></div><div class="inner-divider-line"></div></div>
+                <p>Elsewhere on the island, an old shrine awaited. <strong>Tolu-Kan</strong>, the tortle, made his way there first. His prayer was quiet, his offering humble. The shrine keeper, <strong>Meryll Reed</strong>, received him with a nod, and something unseen stirred in the waves beyond the cliffs.</p>
+                <p>Later, the goliath <strong>Korrik</strong> came to the same place — but his way was different. He offered food. Then, without hesitation, he pressed blood to the sacred stone. Meryll recoiled, aghast. This was not the way. But Korrik only shrugged. For him, it always had been.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PART III -->
+        <div class="part-block" id="part-1-3">
+          <div class="part-header" onclick="togglePart('part-1-3')">
+            <span class="part-number">III</span>
+            <span class="part-title">Descent — The Smugglers' Den</span>
+            <span class="part-icon">&#8964;</span>
+          </div>
+          <div class="part-body">
+            <div class="part-inner">
+              <div class="prose">
+                <p class="drop-cap">Back at the inn, Finnegan returned with news — a ledger, a missing ship, and cargo that had vanished only to reappear in the hands of traders. Too convenient to be chance. He suspected a <strong>smugglers' den</strong> somewhere beneath the island. They agreed to investigate, and the boy, eager and bright-eyed, joined them.</p>
+                <p>They found the entrance half-hidden in the cliffs. Inside, the air grew colder, the walls damp with the breath of the sea. Barracks stood empty. Rooms abandoned. But danger lingered still — a trap of barrels sprang with brutal force, and deeper within, a large chest concealed a secret tunnel and hints of darker dealings with an <strong>Aquan Arcanist</strong> whose name no one yet knew.</p>
+                <div class="scene-break">
+                  <div class="scene-break-line rev"></div><span>&#10022;</span><div class="scene-break-line"></div>
+                </div>
+                <p>In the heart of the cavern, a great mast jutted from the floor like the broken tooth of some ancient leviathan. Bound to it was Finnegan — or so it seemed. His eyes were wide. His lips moved. But no words reached them. Something was wrong.</p>
+                <p>As they stepped closer, the illusion shattered. Flesh twisted. Bones cracked and realigned. Skin mottled into damp, sea-grey hide. Before them stood a <strong>Sea Hag</strong>, her voice a rasping laugh that echoed through the hollow stone. Then the others came — misshapen things with limbs like rotting kelp and eyes gleaming with malice. The cavern erupted in chaos.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PART IV -->
+        <div class="part-block" id="part-1-4">
+          <div class="part-header" onclick="togglePart('part-1-4')">
+            <span class="part-number">IV</span>
+            <span class="part-title">The Turning of the Tide</span>
+            <span class="part-icon">&#8964;</span>
+          </div>
+          <div class="part-body">
+            <div class="part-inner">
+              <div class="prose">
+                <p class="drop-cap">Fear struck first. The sight of the hag's true form overwhelmed the mind. Several faltered, breath caught in their throats, limbs frozen in panic. Even Tavian — whose resolve had weathered darker things — found his grip unsteady. The air grew thick with dread.</p>
+                <p>But then, the tortle moved.</p>
+                <p><strong>Tolu-Kan</strong> raised his hands, his voice deep and steady, drawing divine power from the breath of the sea itself. With a guiding prayer, he steadied those around him, offering sanctuary through faith alone. At his side, <strong>Bridget</strong> — quiet and composed — summoned thick <strong>fog</strong>, curling it through the room like ocean mist. It swallowed the hag and hid her from view, turning the chaos of the ambush into a battlefield on their own terms.</p>
+                <p><strong>Korrik</strong>, towering and furious, charged headlong into the fray. His weapon rose like a hammer from the old world, striking with unrelenting fury. He fought without hesitation, without pause — every blow born of instinct and muscle, his rage the crashing surf that broke the hag's advantage.</p>
+                <div class="scene-break">
+                  <div class="scene-break-line rev"></div><span>&#10022;</span><div class="scene-break-line"></div>
+                </div>
+                <p>Tavian still hesitated. The fear clung to him like wet cloth, whispering in his ear, mocking his silence and his failure. But then he exhaled. He remembered flame. He remembered the man on the ship. And in that memory, he found clarity.</p>
+                <p>He stepped forward. His rapier moved like a whispered word — fast, precise, merciless. He dodged a sweeping claw, rolled beneath a lunging creature, and struck from the side with a duelist's grace. Each movement was deliberate, honed from a past he rarely spoke of. He carved through the enemy like a dancer through storm, the red of his coat flashing between the shadows.</p>
+                <div class="inner-divider"><div class="inner-divider-line"></div><div class="inner-divider-mark"></div><div class="inner-divider-line"></div></div>
+                <p>Together, they turned the tide. Magic swirled. Steel sang. Roars and chants echoed through the flooded chamber. The hags howled, cornered and fraying. One by one, the sea-born horrors fell, until the cavern grew still once more — save for the soft drip of water and the rasp of breath.</p>
+                <p>It was over.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PART V -->
+        <div class="part-block" id="part-1-5">
+          <div class="part-header" onclick="togglePart('part-1-5')">
+            <span class="part-number">V</span>
+            <span class="part-title">Aftermath — A Cold and Rising Glow</span>
+            <span class="part-icon">&#8964;</span>
+          </div>
+          <div class="part-body">
+            <div class="part-inner">
+              <div class="prose">
+                <p class="drop-cap">In the aftermath, a barrel stirred. The real Finnegan — bruised, shaken, and very much alive — crawled out from hiding. In the barrel lay treasure: one hundred pieces in total, divided evenly among those who had bled for it. Tavian, silent until then, pressed a single coin into the boy's hand.</p>
+                <blockquote>
+                  <p>You were stupid, and lucky. But also brave. Let this coin be a reminder of that. Promise me to be more careful next time.</p>
+                  <cite>— Tavian Holt</cite>
+                </blockquote>
+                <p>They shook hands. Something unspoken passed between them.</p>
+                <p>Before they left, <strong>Tolu-Kan</strong> returned to the water, diving through a narrow passage hidden beneath the stone. There, in the lightless dark, he found treasure — ancient, barnacle-bitten, forgotten by the surface world. He returned with it and decorated his weathered shell with the remnants of another age.</p>
+                <div class="scene-break">
+                  <div class="scene-break-line rev"></div><span>&#10022;</span><div class="scene-break-line"></div>
+                </div>
+                <p>They made for the exit. They wanted air, and light, and the ordinary world above.</p>
+                <p>But the world above was no longer ordinary. The sky, once golden, had dimmed. Then — without warning — the light vanished entirely. Not behind clouds. Not behind storms. But as though the sun itself had been extinguished by a careless hand.</p>
+                <p>From across the sea, a glow began to rise.</p>
+                <p>Cold. And blue.</p>
+                <p><em>Something was coming.</em></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  <!-- end session-1 -->
+
+  <!-- ══════════════════════════════════════════════════
+       FUTURE SESSIONS — Template (hidden placeholder)
+       When Session II is ready, copy the session-block
+       above, update the content, move the "latest-badge"
+       here, and remove it from Session I.
+  ══════════════════════════════════════════════════ -->
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-rule">
+    <div class="rule-line" style="width:70px;"></div>
+    <div class="rule-diamond"></div>
+    <div class="rule-line" style="width:70px;"></div>
+  </div>
+  <p class="footer-text">The Chronicles of Elymna &nbsp;&middot;&nbsp; An Ongoing Campaign</p>
+  <p class="footer-quote">The sea remembers. And it is not finished yet.</p>
+</footer>
+
+<script>
+  function toggleSession(id) {
+    const block = document.getElementById(id);
+    const isOpen = block.classList.contains('s-open');
+    // Close all sessions
+    document.querySelectorAll('.session-block').forEach(b => b.classList.remove('s-open'));
+    // Open this one if it was closed
+    if (!isOpen) block.classList.add('s-open');
+  }
+
+  function togglePart(id) {
+    const block = document.getElementById(id);
+    block.classList.toggle('p-open');
+  }
+
+  // Scroll reveal for session blocks
+  const blocks = document.querySelectorAll('.session-block');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.06 });
+  blocks.forEach(b => observer.observe(b));
+
+  // Auto-open the first (latest) session on load
+  setTimeout(() => {
+    const first = document.querySelector('.session-block');
+    if (first) first.classList.add('s-open');
+  }, 1400);
+</script>
+</body>
+</html>
